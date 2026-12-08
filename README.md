@@ -14,7 +14,7 @@
 
 ## Table of Contents
 1. [Project Overview & Business Value](#-project-overview--business-value)
-2. [Team Responsibilities & Architecture](#-team-responsibilities--architecture)
+2. [Roles & Architecture](#roles--architecture)
 3. [Dataset Deep Dive & Imbalance Challenge](#-dataset-deep-dive--imbalance-challenge)
 4. [Model Development & Iteration Journey](#-model-development--iteration-journey)
 5. [Final Unbiased Test Set Benchmark](#-final-unbiased-test-set-benchmark)
@@ -40,30 +40,30 @@ Plant diseases cause substantial economic damage to smallholder farmers and glob
 
 ---
 
-## Team Responsibilities & Architecture
+## Roles & Architecture
 
-The project was engineered collaboratively across 4 specialized roles:
+Built solo, covering four roles end to end: data pipeline, model training, explainability, and the app.
 
 ```mermaid
 flowchart TD
-    subgraph P2["Person 2: Web Interface"]
+    subgraph P2["Role 2: Web Interface"]
         UI["Streamlit Web App"]
         Input["Upload / Camera / Sample Gallery"]
     end
 
-    subgraph P1["Person 1: AI & Modeling"]
+    subgraph P1["Role 1: AI & Modeling"]
         DataPrep["Augmentations & Preprocessing"]
         ModelArch["Pretrained ResNet-18"]
         Training["Diff LR + Class Weights + Cosine LR"]
     end
 
-    subgraph P4["Person 4: Integration & Testing"]
+    subgraph P4["Role 4: Integration & Testing"]
         Inference["Inference Pipeline (predict.py)"]
         CamModule["Explainable AI (Grad-CAM)"]
         TestSuite["Automated Unit & Integration Tests"]
     end
 
-    subgraph P3["Person 3: Agronomic Knowledge"]
+    subgraph P3["Role 3: Agronomic Knowledge"]
         JSONDB[("configs/disease_info.json")]
         DBQuery["Bilingual DiseaseDB Query Engine"]
     end
@@ -77,10 +77,10 @@ flowchart TD
     TestSuite -.-> Inference
 ```
 
-1. **Person 1 — AI Engineer:** Dataset splitting, custom PyTorch `Dataset`/`DataLoader`, ResNet-18 fine-tuning, training loop, class imbalance handling, and model checkpointing.
-2. **Person 2 — Web Engineer:** Interactive Streamlit interface, drag-and-drop file upload, live camera capture, sample image gallery, and full **Arabic RTL support**.
-3. **Person 3 — Knowledge Engineer:** Comprehensive bilingual database (`disease_info.json`) covering 15 disease categories with pathogen causes, symptoms, treatments, preventions, and severity levels.
-4. **Person 4 — Integration Engineer:** Unified inference pipeline (`PlantDiseasePredictor`), Grad-CAM implementation, latency benchmarking, end-to-end integration tests, and presentation delivery.
+1. **Role 1 — AI & Modeling:** Dataset splitting, custom PyTorch `Dataset`/`DataLoader`, ResNet-18 fine-tuning, training loop, class imbalance handling, and model checkpointing.
+2. **Role 2 — Web Interface:** Interactive Streamlit interface, drag-and-drop file upload, live camera capture, sample image gallery, and full **Arabic RTL support**.
+3. **Role 3 — Agronomic Knowledge:** Comprehensive bilingual database (`disease_info.json`) covering 15 disease categories with pathogen causes, symptoms, treatments, preventions, and severity levels.
+4. **Role 4 — Integration & Testing:** Unified inference pipeline (`PlantDiseasePredictor`), Grad-CAM implementation, latency benchmarking, end-to-end integration tests, and presentation delivery.
 
 ---
 
@@ -121,7 +121,7 @@ The dataset exhibits significant natural class imbalance (from **2,566 samples**
 ## Model Development & Iteration Journey
 
 ### Baseline Model vs. Improved Model
-We adopted an empirical iteration strategy, measuring **Macro F1**, **Balanced Accuracy**, and per-class recall rather than raw accuracy.
+The iteration strategy was empirical, measuring **Macro F1**, **Balanced Accuracy**, and per-class recall rather than raw accuracy.
 
 | Dimension | 1. Baseline Model | 2. Improved Model (Final) | Why Changed? |
 | :--- | :--- | :--- | :--- |
@@ -147,7 +147,7 @@ We adopted an empirical iteration strategy, measuring **Macro F1**, **Balanced A
 
 ## Final Unbiased Test Set Benchmark
 
-Once the model architecture and hyperparameters were frozen, we evaluated **`models/best_model.pth`** on the **2,063 held-out test images** that were never seen during training or tuning:
+Once the model architecture and hyperparameters were frozen, the final evaluation ran **`models/best_model.pth`** on the **2,063 held-out test images** that were never seen during training or tuning:
 
 ```
 ===========================================================================
@@ -218,7 +218,7 @@ Benchmark experiments were conducted on an **NVIDIA GeForce RTX 4050 Laptop GPU*
 This section provides executive-ready answers to key technical and architectural questions expected by engineering leadership and stakeholders:
 
 ### 1. What is the used model, and why was it chosen over alternatives?
-We conducted an architectural trade-off evaluation comparing candidate models across accuracy, latency, parameter count, and edge feasibility:
+An architectural trade-off evaluation compared candidate models across accuracy, latency, parameter count, and edge feasibility:
 
 | Model Architecture | Total Parameters | GPU Latency | Edge / Mobile Feasibility | Pros | Cons | Final Decision |
 | :--- | :---: | :---: | :---: | :--- | :--- | :---: |
@@ -252,7 +252,7 @@ We conducted an architectural trade-off evaluation comparing candidate models ac
 - **Offline Reliability:** Sub-20ms CPU latency guarantees farmers can run offline diagnostics in rural fields without internet coverage.
 
 ### 6. Comparison with Published State-of-the-Art (SOTA):
-On the benchmark PlantVillage dataset, academic literature reports ResNet-18 accuracies typically ranging between **97.0% and 99.2%**. GreenLens achieves **99.66% test accuracy and 0.9943 Macro F1**, directly attributable to our 4-step engineering intervention:
+On the benchmark PlantVillage dataset, academic literature reports ResNet-18 accuracies typically ranging between **97.0% and 99.2%**. GreenLens achieves **99.66% test accuracy and 0.9943 Macro F1**, directly attributable to the 4-step engineering intervention:
 1. Domain-specific leaf augmentations (`ColorJitter` + flips + rotation).
 2. Differential learning rates (`1e-4` backbone, `1e-3` head).
 3. Smoothed inverse-frequency loss weighting.
@@ -392,7 +392,7 @@ docker run -p 8501:8501 greenlens:latest
 
 ---
 
-## Authors & Acknowledgments
+## Author & Acknowledgments
 - **Project:** GreenLens Plant Disease Diagnostics
 - **Dataset:** PlantVillage Dataset (David Hughes, Marcel Salathé)
 - **Core Architecture:** PyTorch ResNet-18 Transfer Learning
